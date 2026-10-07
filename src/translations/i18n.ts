@@ -2,10 +2,10 @@ import { Language } from '../types';
 
 export const i18nData: Record<Language, Record<string, string>> = {
   mr: {
-    appTitle: "कृषी बाजार समिती डिजिटल व्यवस्थापन प्रणाली",
+    appTitle: "अखिल भारतीय कृषी बाजार समिती डिजिटल व्यवस्थापन प्रणाली",
     appShortTitle: "कृषी बाजार समिती (APMC)",
-    tagline: "महाराष्ट्र शासन • कृषी पणन संचालनालय",
-    mandiName: "पुणे मुख्य कृषी उत्पन्न बाजार समिती (गुलटेकडी)",
+    tagline: "भारत सरकार • कृषी पणन संचालनालय • राष्ट्रीय ई-मंडी",
+    mandiName: "अखिल भारतीय कृषी उत्पन्न बाजार समिती (All India APMC Network)",
     farmerPortal: "शेतकरी सेवा कक्ष",
     staffPortal: "कर्मचारी व काटा ऑपरेटर कक्ष",
     supervisorPortal: "पर्यवेक्षक व मंजुरी कक्ष",
@@ -96,10 +96,10 @@ export const i18nData: Record<Language, Record<string, string>> = {
     statutoryNotice: "महाराष्ट्र शासन • कृषी उत्पन्न बाजार समिती अधिकृत खरेदी नेटवर्क • कृषी पणन संचालनालय"
   },
   en: {
-    appTitle: "Krushi Bajar Samiti Digital Management System",
+    appTitle: "All India Krushi Bajar Samiti Digital Management System",
     appShortTitle: "Krushi Bajar Samiti (APMC)",
-    tagline: "Government of Maharashtra • Directorate of Agricultural Marketing",
-    mandiName: "Pune Main Agricultural Produce Market Committee (Gultekdi)",
+    tagline: "Govt of India • Directorate of Agricultural Marketing • e-NAM Network",
+    mandiName: "All India Krushi Bajar Samiti (National APMC Network)",
     farmerPortal: "Farmer Service Desk",
     staffPortal: "Staff & Weighbridge Operator Desk",
     supervisorPortal: "Supervisor & Sanctions Desk",

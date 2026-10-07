@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>व्यवस्थापन डॅशबोर्ड | अखिल भारतीय कृषी उत्पन्न बाजार समिती (APMC)</title>
+  <title>व्यवस्थापन डॅशबोर्ड | कृषी उत्पन्न बाजार समिती मालवण</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
     .role-badge {
@@ -43,26 +43,18 @@
   <!-- Header -->
   <header class="apmc-header">
     <div class="top-bar">
-      <div>🏛️ भारत सरकार • अखिल भारतीय कृषी उत्पन्न बाजार समिती (APMC) महा-पोर्टल</div>
-      <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-        <button onclick="window.openMarketSelectorModal()" class="samiti-select-pill" title="आपली कृषी उत्पन्न बाजार समिती बदला">
-          🏛️ <strong id="topBarActiveMarketName">कृषी उत्पन्न बाजार समिती मालवण</strong> <span style="font-size: 0.75rem; text-decoration: underline;">(बदला ▾)</span>
-        </button>
-        <div id="userHeaderInfo">लॉगिन स्थिती तपासत आहे...</div>
-      </div>
+      <div>महाराष्ट्र शासन • कृषी उत्पन्न बाजार समिती मालवण (जि. सिंधुदुर्ग)</div>
+      <div id="userHeaderInfo">लॉगिन स्थिती तपासत आहे...</div>
     </div>
     <div class="navbar">
       <a href="dashboard.html" class="brand">
         <div class="brand-icon">🌾</div>
         <div>
-          <h1 id="brandMarketName">कृषी उत्पन्न बाजार समिती मालवण</h1>
+          <h1>कृषी उत्पन्न बाजार समिती मालवण</h1>
           <p id="dashboardSubTitle">व्यवस्थापन नियंत्रण कक्ष</p>
         </div>
       </a>
       <div class="nav-links">
-        <button onclick="window.openMarketSelectorModal()" class="btn btn-gold" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
-          🏛️ बाजार समिती बदला
-        </button>
         <span id="roleBadgeContainer"></span>
         <button onclick="handleLogout()" class="btn btn-danger" style="padding: 0.35rem 0.75rem;">बाहेर पडा (Logout)</button>
       </div>
@@ -75,11 +67,11 @@
     <div class="grid-4" id="statsRow" style="margin-bottom: 1.5rem;">
       <div class="stat-box">
         <div class="stat-label">सक्रिय बाजार यार्ड</div>
-        <div class="stat-value" id="statActiveYard">मालवण (धुरीवाडा)</div>
+        <div class="stat-value">मालवण (धुरीवाडा)</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">नोंदणीकृत मुख्य शेतमाल</div>
-        <div class="stat-value" id="statRegCrops" style="font-size: 1.15rem;">काजू, हापूस, कांदा, धान्य</div>
+        <div class="stat-label">नोंदणीकृत शेतमाल</div>
+        <div class="stat-value">काजू, हापूस, नारळ</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">वजनकाटा स्थिती</div>
@@ -99,25 +91,29 @@
   </main>
 
   <footer style="margin-top: 3rem;">
-    <p><strong id="footerSamitiName">कृषी उत्पन्न बाजार समिती • Directorate of Agricultural Marketing</strong></p>
-    <p style="margin-top: 0.25rem;" id="footerAddress">मुख्य यार्ड पत्ता व संपर्क माहिती</p>
-    <p style="margin-top: 0.25rem; color: #64748b;">Backend: Spring Boot 3 on localhost:8080 | Frontend: Pure HTML5, CSS3, JavaScript (All India APMC)</p>
+    <p><strong>कृषी उत्पन्न बाजार समिती मालवण (जि. सिंधुदुर्ग) • Konkan Directorate of Agricultural Marketing</strong></p>
+    <p style="margin-top: 0.25rem;">Backend: Spring Boot 3 on localhost:8080 | Database: MySQL (krushi_bajar_samiti_malvan)</p>
   </footer>
 
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function() {
-      if (window.updatePageMarketBranding) {
-        window.updatePageMarketBranding();
-      }
-
-      var user = window.getCurrentUser ? window.getCurrentUser() : null;
+      var user = (window.Auth && window.Auth.getUser()) || (window.getCurrentUser ? window.getCurrentUser() : null);
       if (!user) {
         window.location.href = "login.html";
         return;
       }
 
-      // Update header info
+      // If modular role dashboards exist, route directly
+      if (window.Auth && window.Auth.redirectToDashboard) {
+        window.Auth.redirectToDashboard(user.role);
+        return;
+      }
+
+      // Update header info fallback
       var userHeaderInfo = document.getElementById('userHeaderInfo');
       if (userHeaderInfo) {
         userHeaderInfo.innerHTML = "वापरकर्ता: <strong>" + user.fullName + "</strong> (" + user.role + ") | " + (user.village || 'मालवण');
@@ -140,8 +136,12 @@
     });
 
     function handleLogout() {
-      if (window.logoutUser) window.logoutUser();
-      window.location.href = "login.html";
+      if (window.Auth && window.Auth.logout) {
+        window.Auth.logout();
+      } else {
+        if (window.logoutUser) window.logoutUser();
+        window.location.href = "login.html";
+      }
     }
   </script>
 </body>

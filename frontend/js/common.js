@@ -593,7 +593,8 @@
     }
   };
 
-  // Wire fallback to Api object
+  // Wire fallback to Api object and global window
+  window.KBS_FALLBACK = localFallback;
   if (window.Api) {
     window.Api.localFallback = localFallback;
   }
@@ -611,7 +612,8 @@
     formatCurrency: formatCurrency,
     formatDate: formatDate,
     getStorage: getStorage,
-    setStorage: setStorage
+    setStorage: setStorage,
+    localFallback: localFallback
   };
 
 })(window);

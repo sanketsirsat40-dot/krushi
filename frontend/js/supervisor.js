@@ -71,7 +71,9 @@
       var rateEl = document.getElementById('supRate_' + lotId);
       var rate = parseFloat(rateEl ? rateEl.value : 0);
       if (!rate || rate <= 0) {
-        alert("कृपया वैध दर टाका.");
+        if (window.showToast) {
+          window.showToast("कृपया वैध दर टाका.", "error");
+        }
         return;
       }
 
@@ -86,12 +88,26 @@
 
     // Approve Farmer Request Slot
     approveRequest: async function (reqId) {
-      var date = prompt("मंजूर आगमन तारीख टाका (उदा. २०२६-०३-२५):", "2026-03-25");
-      if (!date) return;
-      var slot = prompt("वेळ स्लॉट टाका:", "09:00 AM - 11:00 AM");
+      var defaultDate = new Date();
+      defaultDate.setDate(defaultDate.getDate() + 1);
+      var dateStr = defaultDate.toISOString().split('T')[0];
+      var date = null;
+      try {
+        date = prompt("मंजूर आगमन तारीख टाका (उदा. २०२६-०३-२५):", dateStr);
+      } catch (e) {
+        date = dateStr;
+      }
+      if (date === null) return;
+      if (!date) date = dateStr;
+
+      var slot = "09:00 AM - 11:00 AM";
+      try {
+        var userSlot = prompt("वेळ स्लॉट टाका:", slot);
+        if (userSlot) slot = userSlot;
+      } catch (e) {}
 
       try {
-        await window.Api.approveRequest(reqId, { scheduledDate: date, timeSlot: slot || "09:00 AM - 11:00 AM" });
+        await window.Api.approveRequest(reqId, { scheduledDate: date, timeSlot: slot });
         window.showToast("शेतकरी आगमन वेळ स्लॉट मंजूर केला!", "success");
         setTimeout(function () { window.location.reload(); }, 800);
       } catch (err) {
@@ -101,8 +117,12 @@
 
     // Resolve Complaint
     resolveComplaint: function (compId) {
-      var note = prompt("तक्रार चौकशी निकाल व अधिकृत शेरा लिहा:");
-      if (!note) return;
+      var note = "समिती चौकशी पूर्ण • नियमानुसार तक्रार निवारण करण्यात आले आहे.";
+      try {
+        var userNote = prompt("तक्रार चौकशी निकाल व अधिकृत शेरा लिहा:", note);
+        if (userNote === null) return;
+        if (userNote.trim()) note = userNote.trim();
+      } catch (e) {}
 
       var complaints = window.KBS.getStorage('kbs_complaints', []);
       var match = complaints.find(function (c) { return c.complaintId === compId; });

@@ -94,7 +94,9 @@
       var tare = parseFloat(document.getElementById('wTare').value) || 0;
 
       if (gross <= tare) {
-        alert("एकूण वजन (Gross) रिकाम्या वजनापेक्षा (Tare) जास्त असणे आवश्यक आहे!");
+        if (window.showToast) {
+          window.showToast("एकूण वजन (Gross) रिकाम्या वजनापेक्षा (Tare) जास्त असणे आवश्यक आहे!", "error");
+        }
         return;
       }
 

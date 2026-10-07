@@ -247,6 +247,24 @@
     }
   };
 
+  // Provide robust getter/setter for localFallback across all script load orders
+  Object.defineProperty(Api, 'localFallback', {
+    get: function () {
+      return this._localFallback || window.KBS_FALLBACK || (window.KBS && window.KBS.localFallback) || {};
+    },
+    set: function (val) {
+      this._localFallback = val;
+    },
+    configurable: true,
+    enumerable: true
+  });
+
+  if (window.KBS_FALLBACK) {
+    Api.localFallback = window.KBS_FALLBACK;
+  } else if (window.KBS && window.KBS.localFallback) {
+    Api.localFallback = window.KBS.localFallback;
+  }
+
   window.Api = Api;
 
 })(window);

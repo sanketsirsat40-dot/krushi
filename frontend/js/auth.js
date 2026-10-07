@@ -70,7 +70,9 @@
 
       if (allowedRoles && allowedRoles.length > 0) {
         if (!allowedRoles.includes(user.role)) {
-          alert('अनधिकृत प्रवेश! आपल्या खात्याला या पानाची परवानगी नाही.');
+          if (window.showToast) {
+            window.showToast('अनधिकृत प्रवेश! आपल्या खात्याला या पानाची परवानगी नाही.', 'error');
+          }
           this.redirectToDashboard(user.role);
           return false;
         }

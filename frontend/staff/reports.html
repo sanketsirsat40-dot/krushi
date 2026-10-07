@@ -84,7 +84,7 @@
               '<td>' + l.grossWeightKg + ' kg</td>' +
               '<td>' + l.tareWeightKg + ' kg</td>' +
               '<td><strong style="color: var(--primary);">' + l.netWeightQuintal + ' क्विंटल (' + l.netWeightKg + ' kg)</strong></td>' +
-              '<td><button class="btn btn-outline-dark btn-sm" onclick="alert(\'वजन स्लिप: ' + l.lotNumber + '\\nनिव्वळ वजन: ' + l.netWeightQuintal + ' क्विंटल\\nप्रमाणित ऑपरेटर स्वाक्षरी समाविष्ट.\')">स्लिप पहा 📄</button></td>' +
+              '<td><button class="btn btn-outline-dark btn-sm" onclick="window.Modal ? window.Modal.openQrTrace(' + l.lotId + ') : null">स्लिप पहा 📄</button></td>' +
             '</tr>';
           }).join('');
         }
