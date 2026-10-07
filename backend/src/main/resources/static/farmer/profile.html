@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>शेतकरी प्रोफाईल | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">👤 माझे शेतकरी प्रोफाईल (Farmer Account & 7/12 Land Details)</h3>
+            <span class="role-badge badge-farmer">प्रमाणित शेतकरी खात्री</span>
+          </div>
+
+          <div class="grid-2" style="margin-top: 1rem;">
+            <div class="card" style="margin: 0; background: var(--surface-alt);">
+              <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--primary); margin-bottom: 0.75rem;">वैयक्तिक तपशील</h4>
+              <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.85rem;">
+                <div>पूर्ण नाव: <strong id="profName">-</strong></div>
+                <div>नोंदणी क्रमांक: <strong id="profRegNo">-</strong></div>
+                <div>मोबाईल क्रमांक: <strong id="profMobile">-</strong></div>
+                <div>युजरनेम: <strong id="profUsername">-</strong></div>
+              </div>
+            </div>
+
+            <div class="card" style="margin: 0; background: var(--surface-alt);">
+              <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--primary); margin-bottom: 0.75rem;">जमीन व गाव पत्ता</h4>
+              <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.85rem;">
+                <div>गाव: <strong id="profVillage">-</strong></div>
+                <div>तालुका / जिल्हा: <strong id="profTaluka">-</strong></div>
+                <div>शेतजमीन: <strong>३.५ एकर (बागायत/जिरायत)</strong></div>
+                <div>नोंदणीकृत पिके: <strong>कांदा, सोयाबीन, गहू, काजू, हापूस</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
+            <button class="btn btn-outline-dark" onclick="alert('माहिती अद्ययावत करण्यासाठी कृपया बाजार समिती हेल्पडेस्कवर संपर्क साधा.')">
+              माहिती दुरुस्ती विनंती पाठवा
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_FARMER', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'profile', 'ROLE_FARMER');
+
+      var user = window.Auth.getUser();
+      if (user) {
+        document.getElementById('profName').innerText = user.fullName;
+        document.getElementById('profRegNo').innerText = user.registrationNumber || 'IN-APMC-FRM-001';
+        document.getElementById('profMobile').innerText = user.mobileNumber;
+        document.getElementById('profUsername').innerText = user.username;
+        document.getElementById('profVillage').innerText = user.village || 'स्थानिक';
+        document.getElementById('profTaluka').innerText = (user.taluka || '-') + ' / ' + (user.district || '-');
+      }
+    });
+  </script>
+</body>
+</html>

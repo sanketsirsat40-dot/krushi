@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>समिती पर्यवेक्षक कक्ष | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <!-- Supervisor Stats -->
+        <div class="grid-3" style="margin-bottom: 1.5rem;">
+          <div class="stat-box" style="border-left: 4px solid #d97706;">
+            <div class="stat-label">आगमन शेड्युलिंग बाकी</div>
+            <div class="stat-value" id="supPendingReqs" style="color: #d97706;">० विनंत्या</div>
+            <p style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.25rem;">शेतकरी विक्री मागण्या</p>
+          </div>
+
+          <div class="stat-box" style="border-left: 4px solid var(--primary);">
+            <div class="stat-label">दर प्रस्तावासाठी तयार लॉट्स</div>
+            <div class="stat-value" id="supReadyOffer" style="color: var(--primary);">० लॉट्स</div>
+            <p style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.25rem;">वजन व गुणवत्ता पूर्ण</p>
+          </div>
+
+          <div class="stat-box" style="border-left: 4px solid #059669;">
+            <div class="stat-label">शेतकऱ्याने मान्य खरेदी</div>
+            <div class="stat-value" id="supPurchased" style="color: #059669;">० सौदे</div>
+            <p style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.25rem;">काऊंटरवर पाठवलेले</p>
+          </div>
+        </div>
+
+        <!-- Offers Formulation Table -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">💰 लॉट दर प्रस्ताव निर्धारण व शेतकरी मंजुरी नियंत्रण</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                वजन पूर्ण झालेल्या लॉटना दैनिक बाजार भावानुसार दर ऑफर द्या
+              </p>
+            </div>
+            <button class="btn btn-outline-dark btn-sm" onclick="window.Supervisor.initDashboard()">🔄 रिफ्रेश करा</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>लॉट क्रमांक</th>
+                  <th>शेतकरी</th>
+                  <th>शेतमाल</th>
+                  <th>निव्वळ वजन</th>
+                  <th>गुणवत्ता प्रतवारी</th>
+                  <th>स्थिती</th>
+                  <th>शासकीय दर प्रस्ताव (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="supOffersTable">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/supervisor.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_SUPERVISOR', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'dashboard', 'ROLE_SUPERVISOR');
+      window.Supervisor.initDashboard();
+    });
+  </script>
+</body>
+</html>

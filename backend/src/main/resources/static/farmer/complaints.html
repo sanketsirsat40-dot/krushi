@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>तक्रार निवारण कक्ष | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <!-- Complaint Form -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <h3 class="card-title">⚠️ शेतकरी तक्रार व गाऱ्हाणे निवारण फॉर्म (Grievance Redressal)</h3>
+            <span class="badge-status badge-pending">समिती सचिव कक्ष</span>
+          </div>
+
+          <form onsubmit="window.Farmer.submitComplaint(event)">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">तक्रारीचा प्रकार (Category) *</label>
+                <select id="compCategory" class="form-control" required>
+                  <option value="WRONG_WEIGHMENT">वजनकाटा चुकीचे वजन / घट (Weight Discrepancy)</option>
+                  <option value="UNFAIR_PRICE">अयोग्य दर किंवा लिलाव तफावत (Rate Dispute)</option>
+                  <option value="PAYMENT_DELAY">कॅश काऊंटर पेमेंट विलंब (Payment Delay)</option>
+                  <option value="STAFF_BEHAVIOR">कर्मचारी गैरवर्तन किंवा गेट अडचण (Staff Issue)</option>
+                  <option value="OTHER">इतर तक्रार (Other Grievance)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">तक्रारीचा विषय (Subject) *</label>
+                <input type="text" id="compSubject" class="form-control" placeholder="उदा. काटा क्रमांक २ वरील वजन फरक" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">सविस्तर तपशील व लॉट क्रमांक *</label>
+              <textarea id="compDesc" class="form-control" rows="3" placeholder="लॉट क्रमांक, वाहनाचा नंबर व आपल्या तक्रारीचा पूर्ण तपशील येथे लिहा..." required></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="submit" class="btn btn-primary" style="background: #dc2626; border-color: #b91c1c;">
+                तक्रार अधिकृतपणे दाखल करा →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Complaints List -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📋 माझ्या दाखल केलेल्या तक्रारी व समितीचा निर्णय</h3>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>तक्रार क्र.</th>
+                  <th>प्रकार</th>
+                  <th>विषय</th>
+                  <th>तारीख</th>
+                  <th>स्थिती</th>
+                  <th>समितीचा निर्णय / शेरा</th>
+                </tr>
+              </thead>
+              <tbody id="farmerComplaintsTable">
+                <tr><td colspan="6" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/farmer.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_FARMER', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'complaints', 'ROLE_FARMER');
+
+      var user = window.Auth.getUser();
+      var comps = window.KBS.getStorage('kbs_complaints', []);
+      var myComps = comps.filter(function (c) { return c.farmerId === user.userId; });
+
+      var tbody = document.getElementById('farmerComplaintsTable');
+      if (tbody) {
+        if (myComps.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">कोणतीही तक्रार नोंदवलेली नाही.</td></tr>';
+        } else {
+          tbody.innerHTML = myComps.map(function (c) {
+            var isResolved = c.status === 'RESOLVED';
+            return '<tr>' +
+              '<td><strong>#COMP-' + c.complaintId + '</strong></td>' +
+              '<td>' + c.category + '</td>' +
+              '<td>' + c.subject + '</td>' +
+              '<td>' + window.KBS.formatDate(c.createdAt) + '</td>' +
+              '<td><span class="badge-status badge-' + (isResolved ? 'success' : 'pending') + '">' + c.status + '</span></td>' +
+              '<td>' + (c.resolutionNotes || '<span style="color: var(--text-muted);">चौकशी सुरू आहे</span>') + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

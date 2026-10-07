@@ -1,0 +1,6 @@
+{
+  "name": "Krushi Bajar Samiti Digital Management System",
+  "description": "Complete agricultural grain procurement management system for Krushi Bajar Samiti (APMC) with farmer registration, lot tracking, manual weighment, quality inspection, digital receipts, payments, audit logs, and bilingual Marathi/English support.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

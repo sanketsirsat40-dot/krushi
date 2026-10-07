@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>शेतमाल / धान्य मास्टर | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">🌾 अधिकृत शेतमाल व धान्य मास्टर (Commodity Master)</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                समितीमध्ये नोंदणीकृत पिके व मानके
+              </p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>कोड</th>
+                  <th>मराठी नाव</th>
+                  <th>English Name</th>
+                  <th>प्रवर्ग (Category)</th>
+                  <th>मानक एकक (Standard Unit)</th>
+                </tr>
+              </thead>
+              <tbody id="admGrainsTable">
+                <tr><td colspan="5" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'grains', 'ROLE_ADMIN');
+
+      var grains = window.KBS.getStorage('kbs_grains', window.KBS.MASTER_GRAINS);
+      var tbody = document.getElementById('admGrainsTable');
+      if (tbody) {
+        tbody.innerHTML = grains.map(function (g) {
+          return '<tr>' +
+            '<td><strong>' + g.grainCode + '</strong></td>' +
+            '<td>' + g.grainNameMr + '</td>' +
+            '<td>' + g.grainName + '</td>' +
+            '<td>' + g.category + '</td>' +
+            '<td>' + g.standardUnit + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+    });
+  </script>
+</body>
+</html>

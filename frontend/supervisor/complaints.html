@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>तक्रार चौकशी व निकाल | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">⚠️ शेतकरी तक्रार चौकशी व निर्णय कक्ष (Grievance Redressal Officer)</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                वजन, लिलाव तफावत व इतर शेतकरी तक्रारींची चौकशी व निकाल
+              </p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>तक्रार क्र.</th>
+                  <th>शेतकरी</th>
+                  <th>प्रकार</th>
+                  <th>विषय व तपशील</th>
+                  <th>स्थिती</th>
+                  <th>चौकशी निकाल द्या</th>
+                </tr>
+              </thead>
+              <tbody id="supComplaintsTable">
+                <tr><td colspan="6" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/supervisor.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_SUPERVISOR', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'complaints', 'ROLE_SUPERVISOR');
+
+      var comps = window.KBS.getStorage('kbs_complaints', []);
+      var tbody = document.getElementById('supComplaintsTable');
+      if (tbody) {
+        if (comps.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">सध्या कोणतीही प्रलंबित तक्रार नाही.</td></tr>';
+        } else {
+          tbody.innerHTML = comps.map(function (c) {
+            var actionBtn = c.status === 'RESOLVED'
+              ? '<span style="color: #059669; font-weight: 700;">निकाल दिला ✓</span>'
+              : '<button class="btn btn-primary btn-sm" onclick="window.Supervisor.resolveComplaint(' + c.complaintId + ')">निकाल नोंदवा ✍️</button>';
+
+            return '<tr>' +
+              '<td><strong>#COMP-' + c.complaintId + '</strong></td>' +
+              '<td>' + c.farmerName + '</td>' +
+              '<td>' + c.category + '</td>' +
+              '<td><strong>' + c.subject + '</strong><br><span style="font-size: 0.725rem; color: var(--text-muted);">' + c.description + '</span></td>' +
+              '<td><span class="badge-status badge-' + (c.status === 'RESOLVED' ? 'success' : 'pending') + '">' + c.status + '</span></td>' +
+              '<td>' + actionBtn + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

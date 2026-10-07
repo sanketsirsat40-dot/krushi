@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>वैज्ञानिक गुणवत्ता तपासणी | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">🔬 वैज्ञानिक गुणवत्ता चाचणी व FAQ प्रतवारी नोंद</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                डिजिटल मॉइश्चर मीटर व प्रत्यक्ष पाहणी चाचणी
+              </p>
+            </div>
+            <span class="role-badge badge-staff">FAQ लॅब तपासणी</span>
+          </div>
+
+          <form onsubmit="window.Staff.submitQuality(event)">
+            <div class="form-group">
+              <label class="form-label">लॉट निवडा *</label>
+              <select id="qLotSelect" class="form-control" required>
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label">आर्द्रता % (Moisture Content) *</label>
+                <input type="number" step="0.1" id="qMoisture" class="form-control" placeholder="उदा. 8.4" value="8.5" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">गुणवत्ता प्रत (FAQ Grade) *</label>
+                <select id="qGrade" class="form-control" required>
+                  <option value="PASSED (उत्कृष्ट प्रतवारी - FAQ Grade 1)">FAQ Grade 1 (उत्कृष्ट)</option>
+                  <option value="PASSED (मध्यम प्रतवारी - FAQ Grade 2)">FAQ Grade 2 (मध्यम)</option>
+                  <option value="CONDITIONAL (कमी प्रतवारी)">कमी प्रतवारी (Conditional)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">तपासणी निकाल *</label>
+                <select class="form-control">
+                  <option value="ACCEPTED">स्वीकृत (Accepted)</option>
+                  <option value="SPECIAL_REVIEW">पुनरावलोकन आवश्यक</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+              <button type="submit" class="btn btn-primary" style="padding: 0.65rem 1.4rem;">
+                गुणवत्ता चाचणी प्रमाणपत्र नोंदवा →
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/staff.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_STAFF', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'quality', 'ROLE_STAFF');
+
+      var lots = window.KBS.getStorage('kbs_lots', []);
+      var sel = document.getElementById('qLotSelect');
+      if (sel) {
+        sel.innerHTML = lots.map(function (l) {
+          return '<option value="' + l.lotId + '">' + l.lotNumber + ' - ' + l.farmerName + ' (' + (l.grainNameMr || l.grainName) + ')</option>';
+        }).join('');
+      }
+    });
+  </script>
+</body>
+</html>

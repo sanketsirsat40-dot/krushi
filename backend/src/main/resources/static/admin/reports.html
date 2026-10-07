@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>खरेदी व आवक अहवाल | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">📑 कृषी उत्पन्न बाजार समिती आवक व हिशोब अहवाल (Summary Reports)</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                दैनिक शेतमाल उलाढाल व समिती उपकर (Mandi Cess) अहवाल
+              </p>
+            </div>
+            <button class="btn btn-outline-dark btn-sm" onclick="window.print()">🖨️ अहवाल प्रिंट करा</button>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 1.5rem;">
+            <div class="card" style="margin: 0; background: var(--surface-alt);">
+              <div class="stat-label">एकूण खरेदी सौदे</div>
+              <div class="stat-value" id="repPurchasesCount" style="font-size: 1.5rem;">२ सौदे</div>
+            </div>
+            <div class="card" style="margin: 0; background: var(--surface-alt);">
+              <div class="stat-label">एकूण खरेदी मूल्य</div>
+              <div class="stat-value" id="repTotalValue" style="font-size: 1.5rem; color: #d97706;">₹६,३१,६२५</div>
+            </div>
+            <div class="card" style="margin: 0; background: var(--surface-alt);">
+              <div class="stat-label">समिती उपकर (Mandi Cess १.०५%)</div>
+              <div class="stat-value" id="repTotalCess" style="font-size: 1.5rem; color: #059669;">₹६,६३२</div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>तारीख</th>
+                  <th>शेतमाल</th>
+                  <th>निव्वळ वजन</th>
+                  <th>एकूण मूल्य (₹)</th>
+                  <th>उपकर (Cess ₹)</th>
+                  <th>हिशोब स्थिती</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>१५ मार्च २०२६</td>
+                  <td>काजू बिया (Raw Cashew Nuts)</td>
+                  <td>३२.५० क्विंटल</td>
+                  <td>₹४,११,१२५</td>
+                  <td>₹४,३१७</td>
+                  <td><span class="badge-status badge-pending">काऊंटर प्रलंबित</span></td>
+                </tr>
+                <tr>
+                  <td>१२ मार्च २०२६</td>
+                  <td>हापूस आंबा (Alphonso Mango)</td>
+                  <td>९.०० क्विंटल</td>
+                  <td>₹२,२०,५००</td>
+                  <td>₹२,३१५</td>
+                  <td><span class="badge-status badge-success">अदा केले</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'reports', 'ROLE_ADMIN');
+    });
+  </script>
+</body>
+</html>

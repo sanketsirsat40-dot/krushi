@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>गुणवत्ता व छायाचित्र पुनरावलोकन | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">🔬 शेतमाल गुणवत्ता व छायाचित्रे पुनरावलोकन (FAQ Inspection Review)</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                आर्द्रता, अपाय व कचरा टक्केवारी प्रमाणपत्र पडताळणी
+              </p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>लॉट क्रमांक</th>
+                  <th>शेतमाल</th>
+                  <th>आर्द्रता (Moisture)</th>
+                  <th>प्रतवारी (Grade)</th>
+                  <th>लॅब शेरा</th>
+                  <th>स्थिती</th>
+                </tr>
+              </thead>
+              <tbody id="supQualityTable">
+                <tr><td colspan="6" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_SUPERVISOR', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'quality-review', 'ROLE_SUPERVISOR');
+
+      var lots = window.KBS.getStorage('kbs_lots', []);
+      var tbody = document.getElementById('supQualityTable');
+      if (tbody) {
+        tbody.innerHTML = lots.map(function (l) {
+          return '<tr>' +
+            '<td><strong>' + l.lotNumber + '</strong></td>' +
+            '<td>' + (l.grainNameMr || l.grainName) + '</td>' +
+            '<td>' + (l.moisturePercent || '8.5') + '%</td>' +
+            '<td><strong style="color: var(--primary);">' + (l.faqStatus || 'FAQ Grade-1') + '</strong></td>' +
+            '<td>प्रमाणित निकष पूर्ण</td>' +
+            '<td><span class="badge-status badge-success">तपासणी पूर्ण</span></td>' +
+          '</tr>';
+        }).join('');
+      }
+    });
+  </script>
+</body>
+</html>

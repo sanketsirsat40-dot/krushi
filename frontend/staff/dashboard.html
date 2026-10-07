@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>लिपिक व काटा ऑपरेटर डॅशबोर्ड | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <!-- Stats -->
+        <div class="grid-3" style="margin-bottom: 1.5rem;">
+          <div class="stat-box" style="border-left: 4px solid #2563eb;">
+            <div class="stat-label">आजची गेट आवक वाहने</div>
+            <div class="stat-value" id="staffGateCount" style="color: #2563eb;">० वाहने</div>
+            <p style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.25rem;">टोकन निर्मिती व पडताळणी</p>
+          </div>
+
+          <div class="stat-box" style="border-left: 4px solid #059669;">
+            <div class="stat-label">वजन पूर्ण लॉट्स</div>
+            <div class="stat-value" id="staffWeighedCount" style="color: #059669;">० पूर्ण</div>
+            <p style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.25rem;">डिजिटल पावती प्रमाणित</p>
+          </div>
+
+          <div class="stat-box" style="border-left: 4px solid #d97706;">
+            <div class="stat-label">काट्यावर प्रलंबित</div>
+            <div class="stat-value" id="staffPendingCount" style="color: #d97706;">० प्रलंबित</div>
+            <p style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.25rem;">रांगेतील शेतकरी वाहने</p>
+          </div>
+        </div>
+
+        <!-- Quick Action Links -->
+        <div class="grid-2" style="margin-bottom: 1.5rem;">
+          <div class="card" style="margin: 0; background: var(--surface-alt); border-top: 3px solid #2563eb;">
+            <h4 style="font-size: 0.95rem; font-weight: 800; color: #1e3a8a;">🚛 थेट गेट आगमन (Walk-in Entry)</h4>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.4rem 0 1rem;">थेट आलेल्या शेतकऱ्यांचे वाहन नोंदवून त्वरित ई-टोकन द्या.</p>
+            <a href="arrivals.html" class="btn btn-primary btn-sm" style="background: #2563eb;">गेट नोंदणी उघडा →</a>
+          </div>
+
+          <div class="card" style="margin: 0; background: var(--surface-alt); border-top: 3px solid #059669;">
+            <h4 style="font-size: 0.95rem; font-weight: 800; color: #064e3b;">⚖️ इलेक्ट्रॉनिक वजनकाटा नोंद</h4>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.4rem 0 1rem;">एकूण (Gross) व रिकामे (Tare) वजन लॉक करून स्लिप द्या.</p>
+            <a href="weighment.html" class="btn btn-primary btn-sm">वजनकाटा उघडा →</a>
+          </div>
+        </div>
+
+        <!-- Staff Lots List -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📦 आजचे सक्रिय लॉट्स व स्थिती</h3>
+            <button class="btn btn-outline-dark btn-sm" onclick="window.Staff.initDashboard()">🔄 रिफ्रेश करा</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>लॉट क्र. / टोकन</th>
+                  <th>शेतकरी</th>
+                  <th>शेतमाल / वाहन</th>
+                  <th>वजन स्थिती</th>
+                  <th>प्रक्रिया स्थिती</th>
+                  <th>कृती</th>
+                </tr>
+              </thead>
+              <tbody id="staffLotsTable">
+                <tr><td colspan="6" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/staff.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_STAFF', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'dashboard', 'ROLE_STAFF');
+      window.Staff.initDashboard();
+    });
+  </script>
+</body>
+</html>

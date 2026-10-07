@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>लॉट यादी व ट्रॅकिंग | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📦 सेंट्रल लॉट इन्व्हेंटरी व ट्रॅकिंग</h3>
+            <button class="btn btn-outline-dark btn-sm" onclick="window.location.reload()">🔄 रिफ्रेश करा</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>लॉट क्रमांक</th>
+                  <th>शेतकरी</th>
+                  <th>शेतमाल</th>
+                  <th>निव्वळ वजन</th>
+                  <th>गुणवत्ता प्रतवारी</th>
+                  <th>स्थिती</th>
+                  <th>क्यूआर ट्रॅक</th>
+                </tr>
+              </thead>
+              <tbody id="lotsFullTable">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_STAFF', 'ROLE_ADMIN', 'ROLE_SUPERVISOR'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'lots', 'ROLE_STAFF');
+
+      var lots = window.KBS.getStorage('kbs_lots', []);
+      var tbody = document.getElementById('lotsFullTable');
+      if (tbody) {
+        tbody.innerHTML = lots.map(function (l) {
+          return '<tr>' +
+            '<td><strong>' + l.lotNumber + '</strong></td>' +
+            '<td>' + l.farmerName + '<br><span style="font-size: 0.7rem; color: var(--text-muted);">' + (l.village || 'स्थानिक') + '</span></td>' +
+            '<td>' + (l.grainNameMr || l.grainName) + '</td>' +
+            '<td>' + (l.netWeightQuintal ? (l.netWeightQuintal + ' क्विंटल') : '-') + '</td>' +
+            '<td>' + (l.faqStatus || 'तपासणी बाकी') + '</td>' +
+            '<td><span class="badge-status badge-info">' + l.status + '</span></td>' +
+            '<td><button class="btn btn-outline-dark btn-sm" onclick="window.Modal.openQrTrace(' + l.lotId + ')">ट्रॅक करा 📱</button></td>' +
+          '</tr>';
+        }).join('');
+      }
+    });
+  </script>
+</body>
+</html>

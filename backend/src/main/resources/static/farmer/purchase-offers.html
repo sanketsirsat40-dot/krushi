@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>दर प्रस्ताव (Offers) | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">🏆 समितीचे अधिकृत दर प्रस्ताव (Purchase Offers)</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                पर्यवेक्षकांनी दिलेले दर तपासून स्वीकारा किंवा नामंजूर करा
+              </p>
+            </div>
+            <button class="btn btn-outline-dark btn-sm" onclick="window.location.reload()">🔄 रिफ्रेश करा</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>लॉट क्रमांक</th>
+                  <th>शेतमाल</th>
+                  <th>निव्वळ वजन</th>
+                  <th>गुणवत्ता प्रत (FAQ)</th>
+                  <th>मंजूर दर प्रति क्विंटल</th>
+                  <th>एकूण हिशोब रक्कम</th>
+                  <th>निर्णय घ्या</th>
+                </tr>
+              </thead>
+              <tbody id="farmerOffersTable">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/farmer.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_FARMER', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'purchase-offers', 'ROLE_FARMER');
+
+      var user = window.Auth.getUser();
+      var lots = window.KBS.getStorage('kbs_lots', []);
+      var offerLots = lots.filter(function (l) {
+        return (l.farmerId === user.userId || l.farmerMobile === user.mobileNumber) &&
+               (l.status === 'OFFER_MADE' || l.status === 'PURCHASED' || l.status === 'REJECTED');
+      });
+
+      var tbody = document.getElementById('farmerOffersTable');
+      if (tbody) {
+        if (offerLots.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">सध्या कोणतेही सक्रिय दर प्रस्ताव नाहीत. वजनकाटा व गुणवत्ता चाचणी पूर्ण झाल्यावर येथे प्रस्ताव दिसतील.</td></tr>';
+        } else {
+          tbody.innerHTML = offerLots.map(function (l) {
+            var actionCol = '';
+            if (l.status === 'OFFER_MADE') {
+              actionCol = '<div style="display: flex; gap: 0.4rem;">' +
+                '<button class="btn btn-primary btn-sm" onclick="window.Farmer.respondOffer(' + l.lotId + ', true)">स्वीकारा ✓</button>' +
+                '<button class="btn btn-danger btn-sm" onclick="window.Farmer.respondOffer(' + l.lotId + ', false)">नामंजूर ✕</button>' +
+              '</div>';
+            } else if (l.status === 'PURCHASED') {
+              actionCol = '<div style="display: flex; gap: 0.35rem; align-items: center;"><span style="color: #059669; font-weight: 800; font-size: 0.75rem;">स्वीकारले ✓</span><button class="btn btn-gold btn-sm" onclick="window.Modal.openFormJReceipt(' + l.lotId + ')">पावती 📜</button></div>';
+            } else {
+              actionCol = '<span style="color: #dc2626; font-size: 0.75rem; font-weight: 700;">नामंजूर केले</span>';
+            }
+
+            return '<tr>' +
+              '<td><strong>' + l.lotNumber + '</strong></td>' +
+              '<td>' + (l.grainNameMr || l.grainName) + '</td>' +
+              '<td>' + (l.netWeightQuintal ? (l.netWeightQuintal + ' क्विंटल') : '-') + '</td>' +
+              '<td>' + (l.faqStatus || 'FAQ Grade-1') + '</td>' +
+              '<td><strong style="color: var(--primary);">' + window.KBS.formatCurrency(l.offeredRate) + '</strong></td>' +
+              '<td><strong style="font-size: 1rem; color: #d97706;">' + window.KBS.formatCurrency(l.totalAmount) + '</strong></td>' +
+              '<td>' + actionCol + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

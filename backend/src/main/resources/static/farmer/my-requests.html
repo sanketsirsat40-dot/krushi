@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>शेतमाल विक्री मागणी | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <!-- Form Card -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <h3 class="card-title">📝 नवीन शेतमाल विक्री नोंदणी (Sale Request Form)</h3>
+            <span class="badge-status badge-success">थेट मंडी प्रवेश</span>
+          </div>
+
+          <form onsubmit="window.Farmer.submitSaleRequest(event)">
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label">शेतमाल निवडा (Crop) *</label>
+                <select id="reqCropSelect" class="form-control" required>
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">अंदाजे प्रमाण / नग / पोती *</label>
+                <input type="number" step="0.1" id="reqQuantity" class="form-control" placeholder="उदा. 35.0" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">अपेक्षित दर प्रति एकक (₹) *</label>
+                <input type="number" id="reqExpectedPrice" class="form-control" placeholder="उदा. 4850" required>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">वाहन क्रमांक (उदा. टेम्पो / पिकअप / ट्रॅक्टर) *</label>
+                <input type="text" id="reqVehicle" class="form-control" placeholder="उदा. MH-12-FC-4921" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">अपेक्षित विक्री तारीख *</label>
+                <input type="date" id="reqDate" class="form-control" required>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+              <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.25rem;">
+                विक्री विनंती नोंदवा व टोकन मिळवा →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Requests List -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📋 माझ्या प्रलंबित व मंजूर विक्री विनंत्या</h3>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>विनंती कोड</th>
+                  <th>शेतमाल</th>
+                  <th>प्रमाण</th>
+                  <th>अपेक्षित दर</th>
+                  <th>वाहन क्र.</th>
+                  <th>स्थिती</th>
+                  <th>शेड्युलिंग स्लॉट</th>
+                </tr>
+              </thead>
+              <tbody id="myRequestsTable">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/farmer.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_FARMER', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'my-requests', 'ROLE_FARMER');
+
+      // Populate crop select
+      var grains = window.KBS.getStorage('kbs_grains', window.KBS.MASTER_GRAINS);
+      var cropSelect = document.getElementById('reqCropSelect');
+      if (cropSelect) {
+        cropSelect.innerHTML = grains.map(function (g) {
+          return '<option value="' + g.grainId + '">' + g.grainNameMr + ' (' + g.grainName + ') - ' + g.standardUnit + '</option>';
+        }).join('');
+      }
+
+      // Default date to today
+      var reqDate = document.getElementById('reqDate');
+      if (reqDate) reqDate.value = new Date().toISOString().split('T')[0];
+
+      // Populate requests list
+      var user = window.Auth.getUser();
+      var reqs = window.KBS.getStorage('kbs_requests', []);
+      var myReqs = reqs.filter(function (r) { return r.farmerId === user.userId; });
+      var tbody = document.getElementById('myRequestsTable');
+
+      if (tbody) {
+        if (myReqs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">कोणत्याही विनंत्या नाहीत. वरून नवीन नोंदणी करा.</td></tr>';
+        } else {
+          tbody.innerHTML = myReqs.map(function (r) {
+            return '<tr>' +
+              '<td><strong>' + r.requestCode + '</strong></td>' +
+              '<td>' + (r.grainNameMr || r.grainName) + '</td>' +
+              '<td>' + r.approxQuantity + ' ' + (r.unit || 'QUINTAL') + '</td>' +
+              '<td>' + window.KBS.formatCurrency(r.expectedPricePerUnit) + '</td>' +
+              '<td>' + (r.vehicleNumber || '-') + '</td>' +
+              '<td><span class="badge-status badge-' + (r.status === 'SCHEDULED' ? 'success' : 'pending') + '">' + r.status + '</span></td>' +
+              '<td>' + (r.scheduledDate ? (r.scheduledDate + ' (' + (r.timeSlot || '-') + ')') : 'पर्यवेक्षक पुनरावलोकन बाकी') + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

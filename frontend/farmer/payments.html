@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form-J पावत्या व पेमेंट | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">💵 अधिकृत Form-J खरेदी पावत्या व कॅश काऊंटर हिशोब</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                महाराष्ट्र कृषी पणन अधिनियम नियम २८(१) अन्वये अधिकृत शासकीय पावत्या
+              </p>
+            </div>
+            <button class="btn btn-outline-dark btn-sm" onclick="window.location.reload()">🔄 रिफ्रेश करा</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>पावती क्रमांक</th>
+                  <th>लॉट क्रमांक</th>
+                  <th>शेतमाल</th>
+                  <th>निव्वळ वजन</th>
+                  <th>एकूण देय रक्कम (₹)</th>
+                  <th>काऊंटर हिशोब स्थिती</th>
+                  <th>पावती व प्रिंट</th>
+                </tr>
+              </thead>
+              <tbody id="farmerPaymentsTable">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_FARMER', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'payments', 'ROLE_FARMER');
+
+      var user = window.Auth.getUser();
+      var lots = window.KBS.getStorage('kbs_lots', []);
+      var paidLots = lots.filter(function (l) {
+        return (l.farmerId === user.userId || l.farmerMobile === user.mobileNumber) &&
+               l.status === 'PURCHASED';
+      });
+
+      var tbody = document.getElementById('farmerPaymentsTable');
+      if (tbody) {
+        if (paidLots.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">अजून कोणतीही खरेदी पावती तयार झालेली नाही. दर मान्य केल्यानंतर पावती तयार होते.</td></tr>';
+        } else {
+          tbody.innerHTML = paidLots.map(function (l) {
+            var isPaid = l.paymentStatus === 'PAID';
+            return '<tr>' +
+              '<td><strong>' + (l.voucherNumber || ('FORM-J-2026-' + l.lotId)) + '</strong></td>' +
+              '<td>' + l.lotNumber + '</td>' +
+              '<td>' + (l.grainNameMr || l.grainName) + '</td>' +
+              '<td>' + (l.netWeightQuintal ? (l.netWeightQuintal + ' क्विंटल') : '-') + '</td>' +
+              '<td><strong style="color: var(--primary); font-size: 1rem;">' + window.KBS.formatCurrency(l.totalAmount) + '</strong></td>' +
+              '<td>' + (isPaid ? '<span class="badge-status badge-success">काऊंटरवर अदा केले ✅</span>' : '<span class="badge-status badge-pending">काऊंटर हिशोब बाकी ⏳</span>') + '</td>' +
+              '<td><button class="btn btn-gold btn-sm" onclick="window.Modal.openFormJReceipt(' + l.lotId + ')">पावती पहा 📜</button></td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

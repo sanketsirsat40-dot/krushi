@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>वजन नोंदवही व स्लिप्स | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">📜 अधिकृत वजन नोंदवही (Certified Weighment Register)</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                वजनकाटा ऑपरेटर दैनिक प्रमाणित नोंदी
+              </p>
+            </div>
+            <button class="btn btn-outline-dark btn-sm" onclick="window.print()">🖨️ नोंदवही प्रिंट करा</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>लॉट क्रमांक</th>
+                  <th>शेतकरी</th>
+                  <th>वाहन क्रमांक</th>
+                  <th>एकूण वजन (Gross)</th>
+                  <th>रिकामे वजन (Tare)</th>
+                  <th>निव्वळ वजन (Net)</th>
+                  <th>स्लिप पहा</th>
+                </tr>
+              </thead>
+              <tbody id="weighRegisterTable">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_STAFF', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'reports', 'ROLE_STAFF');
+
+      var lots = window.KBS.getStorage('kbs_lots', []);
+      var weighedLots = lots.filter(function (l) { return l.grossWeightKg > 0; });
+      var tbody = document.getElementById('weighRegisterTable');
+
+      if (tbody) {
+        if (weighedLots.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">अजून कोणतीही वजन स्लिप उपलब्ध नाही.</td></tr>';
+        } else {
+          tbody.innerHTML = weighedLots.map(function (l) {
+            return '<tr>' +
+              '<td><strong>' + l.lotNumber + '</strong></td>' +
+              '<td>' + l.farmerName + '</td>' +
+              '<td>' + (l.vehicleNumber || '-') + '</td>' +
+              '<td>' + l.grossWeightKg + ' kg</td>' +
+              '<td>' + l.tareWeightKg + ' kg</td>' +
+              '<td><strong style="color: var(--primary);">' + l.netWeightQuintal + ' क्विंटल (' + l.netWeightKg + ' kg)</strong></td>' +
+              '<td><button class="btn btn-outline-dark btn-sm" onclick="alert(\'वजन स्लिप: ' + l.lotNumber + '\\nनिव्वळ वजन: ' + l.netWeightQuintal + ' क्विंटल\\nप्रमाणित ऑपरेटर स्वाक्षरी समाविष्ट.\')">स्लिप पहा 📄</button></td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

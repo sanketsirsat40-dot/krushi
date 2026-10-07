@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>कॅश काऊंटर व खरेदी | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">💵 मुख्य कॅश काऊंटर - थेट रोख वाटप (Mandi Cash Counter Desk)</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                शेतकऱ्यांना Form-J पावतीसह रोख हिशोब अदा करण्याची व्यवस्था
+              </p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>लॉट क्रमांक</th>
+                  <th>शेतकरी</th>
+                  <th>मोबाईल</th>
+                  <th>शेतमाल</th>
+                  <th>निव्वळ वजन</th>
+                  <th>रक्कम (₹)</th>
+                  <th>हिशोब स्थिती</th>
+                  <th>कृती</th>
+                </tr>
+              </thead>
+              <tbody id="admProcTable">
+                <tr><td colspan="8" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/admin.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'procurement', 'ROLE_ADMIN');
+
+      var lots = window.KBS.getStorage('kbs_lots', []);
+      var purchasedLots = lots.filter(function (l) { return l.status === 'PURCHASED'; });
+      var tbody = document.getElementById('admProcTable');
+
+      if (tbody) {
+        if (purchasedLots.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">कोणतेही खरेदी सौदे उपलब्ध नाहीत.</td></tr>';
+        } else {
+          tbody.innerHTML = purchasedLots.map(function (l) {
+            var isPaid = l.paymentStatus === 'PAID';
+            var actionBtn = isPaid
+              ? '<div style="display: flex; gap: 0.35rem; align-items: center;"><span style="color: #059669; font-weight: 800;">अदा केले ✓</span><button class="btn btn-gold btn-sm" onclick="window.Modal.openFormJReceipt(' + l.lotId + ')">पावती 📜</button></div>'
+              : '<button class="btn btn-primary btn-sm" style="background: #059669;" onclick="window.Admin.disburseCash(' + l.lotId + ')">रोख अदा करा 💵</button>';
+
+            return '<tr>' +
+              '<td><strong>' + l.lotNumber + '</strong></td>' +
+              '<td>' + l.farmerName + '</td>' +
+              '<td>' + (l.farmerMobile || '-') + '</td>' +
+              '<td>' + (l.grainNameMr || l.grainName) + '</td>' +
+              '<td>' + (l.netWeightQuintal ? (l.netWeightQuintal + ' क्विंटल') : '-') + '</td>' +
+              '<td><strong style="color: var(--primary); font-size: 1rem;">' + window.KBS.formatCurrency(l.totalAmount) + '</strong></td>' +
+              '<td>' + (isPaid ? '<span class="badge-status badge-success">अदा केले</span>' : '<span class="badge-status badge-pending">काऊंटर बाकी</span>') + '</td>' +
+              '<td>' + actionBtn + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

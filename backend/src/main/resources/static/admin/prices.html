@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>दैनिक भाव व्यवस्थापन | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">📈 दैनिक बाजार भाव प्रसिद्धी व अद्ययावतीकरण (Daily Price Revision)</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                शेतमालाचे किमान, सरासरी व कमाल दर प्रसिद्ध करा
+              </p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>शेतमाल</th>
+                  <th>एकक</th>
+                  <th>किमान भाव (₹)</th>
+                  <th>सरासरी भाव (₹)</th>
+                  <th>कमाल भाव (₹)</th>
+                  <th>बदल जतन करा</th>
+                </tr>
+              </thead>
+              <tbody id="admPriceEditTable">
+                <tr><td colspan="6" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/admin.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'prices', 'ROLE_ADMIN');
+
+      var grains = window.KBS.getStorage('kbs_grains', window.KBS.MASTER_GRAINS);
+      var prices = window.KBS.getStorage('kbs_prices', window.KBS.MASTER_PRICES);
+      var tbody = document.getElementById('admPriceEditTable');
+
+      if (tbody) {
+        tbody.innerHTML = grains.map(function (g) {
+          var p = prices.find(function(pr) { return pr.grainId === g.grainId; }) || { priceId: g.grainId, minPrice: 4200, modalPrice: 4800, maxPrice: 5400 };
+
+          return '<tr>' +
+            '<td><strong>' + g.grainNameMr + '</strong><br><span style="font-size: 0.7rem; color: var(--text-muted);">' + g.grainName + '</span></td>' +
+            '<td>' + g.standardUnit + '</td>' +
+            '<td><input type="number" id="pMin_' + p.priceId + '" class="form-control" value="' + p.minPrice + '" style="width: 105px; padding: 0.3rem 0.5rem;"></td>' +
+            '<td><input type="number" id="pMod_' + p.priceId + '" class="form-control" value="' + p.modalPrice + '" style="width: 105px; padding: 0.3rem 0.5rem;"></td>' +
+            '<td><input type="number" id="pMax_' + p.priceId + '" class="form-control" value="' + p.maxPrice + '" style="width: 105px; padding: 0.3rem 0.5rem;"></td>' +
+            '<td><button class="btn btn-primary btn-sm" onclick="window.Admin.updatePrice(' + p.priceId + ')">अपडेट करा 💾</button></td>' +
+          '</tr>';
+        }).join('');
+      }
+    });
+  </script>
+</body>
+</html>

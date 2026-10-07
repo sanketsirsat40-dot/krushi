@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>व्यवस्थापन डॅशबोर्ड | कृषी उत्पन्न बाजार समिती मालवण</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .role-badge {
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .badge-farmer { background: #059669; }
+    .badge-staff { background: #2563eb; }
+    .badge-supervisor { background: #d97706; }
+    .badge-admin { background: #7c3aed; }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin-top: 0.2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="apmc-header">
+    <div class="top-bar">
+      <div>महाराष्ट्र शासन • कृषी उत्पन्न बाजार समिती मालवण (जि. सिंधुदुर्ग)</div>
+      <div id="userHeaderInfo">लॉगिन स्थिती तपासत आहे...</div>
+    </div>
+    <div class="navbar">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-icon">🌾</div>
+        <div>
+          <h1>कृषी उत्पन्न बाजार समिती मालवण</h1>
+          <p id="dashboardSubTitle">व्यवस्थापन नियंत्रण कक्ष</p>
+        </div>
+      </a>
+      <div class="nav-links">
+        <span id="roleBadgeContainer"></span>
+        <button onclick="handleLogout()" class="btn btn-danger" style="padding: 0.35rem 0.75rem;">बाहेर पडा (Logout)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Top Statistics Row -->
+    <div class="grid-4" id="statsRow" style="margin-bottom: 1.5rem;">
+      <div class="stat-box">
+        <div class="stat-label">सक्रिय बाजार यार्ड</div>
+        <div class="stat-value">मालवण (धुरीवाडा)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">नोंदणीकृत शेतमाल</div>
+        <div class="stat-value">काजू, हापूस, नारळ</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">वजनकाटा स्थिती</div>
+        <div class="stat-value" style="color: #059669;">सक्रिय (Active)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">पेमेंट पद्धत</div>
+        <div class="stat-value" style="font-size: 1.15rem; color: #d97706;">मंडी रोख काऊंटर</div>
+      </div>
+    </div>
+
+    <!-- MAIN ROLE DASHBOARD CONTAINER -->
+    <div id="roleContent">
+      <!-- Injected dynamically based on role (Farmer, Staff, Supervisor, Admin) -->
+    </div>
+
+  </main>
+
+  <footer style="margin-top: 3rem;">
+    <p><strong>कृषी उत्पन्न बाजार समिती मालवण (जि. सिंधुदुर्ग) • Konkan Directorate of Agricultural Marketing</strong></p>
+    <p style="margin-top: 0.25rem;">Backend: Spring Boot 3 on localhost:8080 | Database: MySQL (krushi_bajar_samiti_malvan)</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      var user = window.getCurrentUser ? window.getCurrentUser() : null;
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      // Update header info
+      var userHeaderInfo = document.getElementById('userHeaderInfo');
+      if (userHeaderInfo) {
+        userHeaderInfo.innerHTML = "वापरकर्ता: <strong>" + user.fullName + "</strong> (" + user.role + ") | " + (user.village || 'मालवण');
+      }
+
+      var roleBadge = document.getElementById('roleBadgeContainer');
+      if (roleBadge) {
+        var roleClass = "badge-farmer";
+        var roleText = "शेतकरी";
+        if (user.role === 'ROLE_STAFF') { roleClass = "badge-staff"; roleText = "लिपिक (Staff)"; }
+        else if (user.role === 'ROLE_SUPERVISOR') { roleClass = "badge-supervisor"; roleText = "पर्यवेक्षक"; }
+        else if (user.role === 'ROLE_ADMIN') { roleClass = "badge-admin"; roleText = "मुख्य प्रशासक"; }
+
+        roleBadge.innerHTML = '<span class="role-badge ' + roleClass + '">' + roleText + '</span>';
+      }
+
+      if (window.renderDashboardForRole) {
+        window.renderDashboardForRole(user, 'roleContent');
+      }
+    });
+
+    function handleLogout() {
+      if (window.logoutUser) window.logoutUser();
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>

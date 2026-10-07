@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>गेट आगमन नोंदणी | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🚛 थेट गेट आगमन (Walk-in Farmer Gate Entry & Token)</h3>
+            <span class="badge-status badge-info">गेट नं. १ / २</span>
+          </div>
+
+          <form onsubmit="window.Staff.submitGateEntry(event)">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">शेतकऱ्याचे नाव *</label>
+                <input type="text" id="gateFarmerName" class="form-control" placeholder="उदा. आनंद रामचंद्र सावंत" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">मोबाईल क्रमांक *</label>
+                <input type="tel" id="gateFarmerMobile" class="form-control" placeholder="९८XXXXXXXX" required>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label">गाव / पत्ता *</label>
+                <input type="text" id="gateVillage" class="form-control" placeholder="उदा. बारामती / आचरा" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">शेतमाल / धान्य *</label>
+                <select id="gateCropSelect" class="form-control" required>
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">वाहन क्रमांक *</label>
+                <input type="text" id="gateVehicle" class="form-control" placeholder="MH-12-XX-XXXX" required>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+              <button type="submit" class="btn btn-primary" style="background: #2563eb; border-color: #1d4ed8; padding: 0.6rem 1.25rem;">
+                गेट टोकन द्या व सेंट्रल लॉट नोंदवा →
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/staff.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_STAFF', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'arrivals', 'ROLE_STAFF');
+
+      var grains = window.KBS.getStorage('kbs_grains', window.KBS.MASTER_GRAINS);
+      var sel = document.getElementById('gateCropSelect');
+      if (sel) {
+        sel.innerHTML = grains.map(function (g) {
+          return '<option value="' + g.grainId + '">' + g.grainNameMr + ' (' + g.grainName + ')</option>';
+        }).join('');
+      }
+    });
+  </script>
+</body>
+</html>

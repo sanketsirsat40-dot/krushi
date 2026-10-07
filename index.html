@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Krushi Bajar Samiti Digital Management System</title>
+  <meta name="description" content="Complete agricultural grain procurement management system for Krushi Bajar Samiti (APMC) with farmer registration, lot tracking, manual weighment, quality inspection, digital receipts, payments, audit logs, and bilingual Marathi/English support.">
+  <meta property="og:title" content="Krushi Bajar Samiti Digital Management System">
+  <meta property="og:description" content="Complete agricultural grain procurement management system for Krushi Bajar Samiti (APMC) with farmer registration, lot tracking, manual weighment, quality inspection, digital receipts, payments, audit logs, and bilingual Marathi/English support.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="apmc-header">
+    <div class="top-bar">
+      <div>🏛️ भारत सरकार • अखिल भारतीय कृषी उत्पन्न बाजार समिती (APMC) महा-पोर्टल</div>
+      <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+        <button onclick="window.openMarketSelectorModal()" class="samiti-select-pill" title="आपली कृषी उत्पन्न बाजार समिती निवडा किंवा बदला">
+          🏛️ निवडलेली बाजार समिती: <strong id="topBarActiveMarketName">कृषी उत्पन्न बाजार समिती मालवण</strong> <span style="font-size: 0.75rem; text-decoration: underline;">(बदला ▾)</span>
+        </button>
+        <div id="topBarHelpline">मंडी हेल्पलाईन: ०२३६५-२५२०४०</div>
+      </div>
+    </div>
+    <div class="navbar">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">🌾</div>
+        <div>
+          <h1 id="brandMarketName">कृषी उत्पन्न बाजार समिती मालवण</h1>
+          <p id="brandMarketSub">Krushi Bajar Samiti (APMC) • सर्व भारत ई-मंडी प्रणाली</p>
+        </div>
+      </a>
+      <div class="nav-links">
+        <button onclick="window.openMarketSelectorModal()" class="btn btn-gold" style="padding: 0.45rem 0.85rem; font-size: 0.82rem;">
+          🏛️ बाजार समिती निवडा / बदला
+        </button>
+        <a href="#rates" class="btn btn-outline">दैनिक बाजार भाव</a>
+        <a href="#workflow" class="btn btn-outline">कार्यप्रणाली</a>
+        <a href="login.html" class="btn btn-gold">लॉगिन / नोंदणी करा</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="badge" id="heroBadge">🌴 अखिल भारतीय थेट शेतकरी महा-पोर्टल</div>
+      <h2>पारदर्शक डिजिटल बाजार समिती, <span>प्रमाणित वजनकाटा</span> व थेट कॅश काऊंटर हिशोब!</h2>
+      <p id="heroDescription">
+        दलालांशिवाय थेट शेतमाल विक्री, इलेक्ट्रॉनिक वजनकाटा पावती, वैज्ञानिक गुणवत्ता चाचणी (FAQ) आणि अधिकृत कृषी उत्पन्न बाजार समिती काऊंटरवर थेट Form-J पावती व रोख हिशोब.
+      </p>
+      <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.25rem;">
+        <button onclick="window.openMarketSelectorModal()" class="btn btn-outline" style="background: rgba(255,255,255,0.15); border-color: var(--gold-light); color: white; padding: 0.6rem 1.25rem; font-size: 0.9rem;">
+          🏛️ दुसरी कृषी उत्पन्न बाजार समिती निवडा / बदला (Choose Any APMC) ▾
+        </button>
+      </div>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="login.html?tab=farmer" class="btn btn-gold" style="padding: 0.75rem 1.5rem; font-size: 0.95rem;">
+          शेतकरी / बागायतदार नोंदणी करा →
+        </a>
+        <a href="login.html?tab=login" class="btn btn-outline" style="padding: 0.75rem 1.5rem; font-size: 0.95rem;">
+          पोर्टलमध्ये लॉगिन करा
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- Daily APMC Rates Section -->
+    <section id="rates" class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="ratesMarketTitle">कृषी उत्पन्न बाजार समिती - आजचे अधिकृत बाजार भाव</h3>
+          <p style="font-size: 0.75rem; color: var(--text-muted);">
+            दिनांक: <span id="currentDate">आजचे भाव</span> | <span id="yardInfo">मुख्य यार्ड</span>
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+          <button onclick="window.openMarketSelectorModal()" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">बाजार समिती बदला ▾</button>
+          <a href="login.html" class="btn btn-primary">विक्री मागणी नोंदवा</a>
+        </div>
+      </div>
+
+      <div class="grid-4" id="ratesGrid">
+        <!-- Commodity Cards injected by JS -->
+      </div>
+    </section>
+
+    <!-- 5-Step Workflow Section -->
+    <section id="workflow" class="card">
+      <div class="card-header">
+        <h3 class="card-title">शेतापासून खरेदी पावतीपर्यंत ५ सोपे टप्पे</h3>
+        <span class="badge" style="margin: 0;">पारदर्शक कार्यप्रणाली</span>
+      </div>
+
+      <div class="grid-3" style="margin-top: 1rem;">
+        <div class="card" style="margin: 0; background: var(--surface-alt);">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">📱</div>
+          <h4 style="font-weight: 800; font-size: 0.9rem; margin-bottom: 0.25rem;">१. नोंदणी व शेतमाल मागणी</h4>
+          <p style="font-size: 0.75rem; color: var(--text-muted);">
+            शेतकरी आपले खाते उघडून घरबसल्या काजू, हापूस, कांदा, धान्य, सोयाबीन किंवा कापूस विक्री मागणी नोंदवतात.
+          </p>
+        </div>
+        <div class="card" style="margin: 0; background: var(--surface-alt);">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🎫</div>
+          <h4 style="font-weight: 800; font-size: 0.9rem; margin-bottom: 0.25rem;">२. गेट आगमन व टोकन</h4>
+          <p style="font-size: 0.75rem; color: var(--text-muted);">
+            बाजार समिती गेटवर आगमन होताच लिपिक वाहन पडताळणी करून रांगेचे ई-टोकन व सेंट्रल लॉट ID देतात.
+          </p>
+        </div>
+        <div class="card" style="margin: 0; background: var(--surface-alt);">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">⚖️</div>
+          <h4 style="font-weight: 800; font-size: 0.9rem; margin-bottom: 0.25rem;">३. प्रमाणित डिजिटल वजनकाटा</h4>
+          <p style="font-size: 0.75rem; color: var(--text-muted);">
+            इलेक्ट्रॉनिक काट्यावर एकूण (Gross) व रिकामे (Tare) वजन लॉक होऊन अचूक नेट वजन मिळते.
+          </p>
+        </div>
+        <div class="card" style="margin: 0; background: var(--surface-alt);">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🏆</div>
+          <h4 style="font-weight: 800; font-size: 0.9rem; margin-bottom: 0.25rem;">४. गुणवत्ता व दर प्रस्ताव</h4>
+          <p style="font-size: 0.75rem; color: var(--text-muted);">
+            आर्द्रता व प्रतवारी तपासून पर्यवेक्षक आजच्या बाजार भावानुसार थेट दर शेतकऱ्याला पाठवतात.
+          </p>
+        </div>
+        <div class="card" style="margin: 0; background: var(--surface-alt);">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">📜</div>
+          <h4 style="font-weight: 800; font-size: 0.9rem; margin-bottom: 0.25rem;">५. अधिकृत Form-J पावती</h4>
+          <p style="font-size: 0.75rem; color: var(--text-muted);">
+            शेतकऱ्याने दर मान्य करताच शासकीय Form-J पावती तयार होऊन काऊंटरवर रोख हिशोब मिळतो.
+          </p>
+        </div>
+        <div class="card" style="margin: 0; background: var(--surface-alt);">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">💵</div>
+          <h4 style="font-weight: 800; font-size: 0.9rem; margin-bottom: 0.25rem;">६. समिती कॅश काऊंटर पेमेंट</h4>
+          <p style="font-size: 0.75rem; color: var(--text-muted);">
+            पावती सादर करताच बाजार समितीच्या कॅश काऊंटरवर त्वरित रोख रक्कम अदा केली जाते.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Role Portals Access -->
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">बाजार समिती अधिकारी व शेतकरी कक्ष (Role Portals)</h3>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">सुरक्षित भूमिका-आधारित नियंत्रण</span>
+      </div>
+
+      <div class="grid-4" style="margin-top: 1rem;">
+        <div class="card" style="margin: 0; border-top: 4px solid var(--primary);">
+          <h4 style="font-weight: 800; color: var(--primary);">१. शेतकरी पोर्टल</h4>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.5rem 0 1rem;">
+            शेतमाल विक्री नोंदणी, लॉट ट्रॅकिंग, दर मंजुरी व खरेदी पावत्या.
+          </p>
+          <a href="login.html" class="btn btn-primary" style="width: 100%; justify-content: center;">शेतकरी लॉगिन</a>
+        </div>
+        <div class="card" style="margin: 0; border-top: 4px solid #2563eb;">
+          <h4 style="font-weight: 800; color: #2563eb;">२. लिपिक व काटा ऑपरेटर</h4>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.5rem 0 1rem;">
+            गेट आगमन टोकन, इलेक्ट्रॉनिक काटा नोंद, वजन स्लिप व गुणवत्ता तपासणी.
+          </p>
+          <a href="login.html" class="btn btn-primary" style="width: 100%; justify-content: center; background: #2563eb;">लिपिक लॉगिन</a>
+        </div>
+        <div class="card" style="margin: 0; border-top: 4px solid var(--gold);">
+          <h4 style="font-weight: 800; color: var(--gold);">३. समिती पर्यवेक्षक</h4>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.5rem 0 1rem;">
+            शेतमाल आगमन शेड्युलिंग, वजन दुरुस्ती मंजुरी व दर प्रस्ताव निर्धारण.
+          </p>
+          <a href="login.html" class="btn btn-gold" style="width: 100%; justify-content: center;">पर्यवेक्षक लॉगिन</a>
+        </div>
+        <div class="card" style="margin: 0; border-top: 4px solid #7c3aed;">
+          <h4 style="font-weight: 800; color: #7c3aed;">४. मुख्य प्रशासक</h4>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.5rem 0 1rem;">
+            दैनिक भाव प्रकाशन, कर्मचारी खाती, रोख हिशोब व ऑडीट लॉग.
+          </p>
+          <a href="login.html" class="btn btn-primary" style="width: 100%; justify-content: center; background: #7c3aed;">प्रशासक लॉगिन</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p><strong id="footerSamitiName">कृषी उत्पन्न बाजार समिती • Directorate of Agricultural Marketing</strong></p>
+    <p style="margin-top: 0.35rem;" id="footerAddress">मुख्य यार्ड पत्ता व संपर्क माहिती</p>
+    <p style="margin-top: 0.35rem; color: #64748b;">Backend: Java 17 + Spring Boot (Port 8080) | Frontend: HTML5, CSS3, JavaScript (All India APMC)</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      if (window.updatePageMarketBranding) {
+        window.updatePageMarketBranding();
+      }
+      if (window.renderMalvanPrices) {
+        window.renderMalvanPrices('ratesGrid');
+      }
+      var now = new Date();
+      var dateStr = now.toLocaleDateString('mr-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+      var dateEl = document.getElementById('currentDate');
+      if (dateEl) dateEl.innerText = dateStr;
+    });
+  </script>
+</body>
+</html>

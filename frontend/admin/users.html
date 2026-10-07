@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>कर्मचारी व शेतकरी डिरेक्टरी | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <!-- Create Official User Form -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <h3 class="card-title">➕ नवीन समिती अधिकारी / कर्मचारी खाते तयार करा</h3>
+          </div>
+
+          <form onsubmit="window.Admin.createOfficial(event)">
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label">अधिकाऱ्याचे पूर्ण नाव *</label>
+                <input type="text" id="offName" class="form-control" placeholder="उदा. विशाल अरुण जोशी" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Username *</label>
+                <input type="text" id="offUsername" class="form-control" placeholder="उदा. clerk_pune" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">मोबाईल क्रमांक *</label>
+                <input type="tel" id="offMobile" class="form-control" placeholder="९८XXXXXXXX" required>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">भूमिका (Role) *</label>
+                <select id="offRole" class="form-control" required>
+                  <option value="ROLE_STAFF">समिती लिपिक व वजनकाटा ऑपरेटर (Clerk/Scale)</option>
+                  <option value="ROLE_SUPERVISOR">समिती पर्यवेक्षक (APMC Supervisor)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">पासवर्ड *</label>
+                <input type="password" id="offPassword" class="form-control" placeholder="••••••••" required>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="submit" class="btn btn-primary">खाते तयार करा →</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Users Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">👥 सर्व नोंदणीकृत वापरकर्ते डिरेक्टरी (Users Directory)</h3>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>नाव</th>
+                  <th>युजरनेम</th>
+                  <th>मोबाईल</th>
+                  <th>नोंदणी क्र.</th>
+                  <th>भूमिका</th>
+                  <th>गाव / पत्ता</th>
+                </tr>
+              </thead>
+              <tbody id="admUsersTable">
+                <tr><td colspan="6" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/admin.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'users', 'ROLE_ADMIN');
+
+      var users = window.KBS.getStorage('kbs_users', window.KBS.MASTER_USERS);
+      var tbody = document.getElementById('admUsersTable');
+      if (tbody) {
+        tbody.innerHTML = users.map(function (u) {
+          var roleName = 'शेतकरी';
+          var rClass = 'badge-farmer';
+          if (u.role === 'ROLE_STAFF') { roleName = 'लिपिक'; rClass = 'badge-staff'; }
+          else if (u.role === 'ROLE_SUPERVISOR') { roleName = 'पर्यवेक्षक'; rClass = 'badge-supervisor'; }
+          else if (u.role === 'ROLE_ADMIN') { roleName = 'मुख्य प्रशासक'; rClass = 'badge-admin'; }
+
+          return '<tr>' +
+            '<td><strong>' + u.fullName + '</strong></td>' +
+            '<td>' + u.username + '</td>' +
+            '<td>' + (u.mobileNumber || '-') + '</td>' +
+            '<td>' + (u.registrationNumber || '-') + '</td>' +
+            '<td><span class="role-badge ' + rClass + '">' + roleName + '</span></td>' +
+            '<td>' + (u.village || 'स्थानिक') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+    });
+  </script>
+</body>
+</html>

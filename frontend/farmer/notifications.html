@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>किसान थेट संदेश व सूचना | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">📱 किसान एसएमएस व व्हॉट्सॲप थेट सूचना (Kisan Live Alerts)</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">
+                बाजार समितीकडून आपल्या मोबाईलवर पाठवलेले अधिकृत संदेश
+              </p>
+            </div>
+            <button class="btn btn-outline-dark btn-sm" onclick="window.location.reload()">🔄 रिफ्रेश करा</button>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.85rem; margin-top: 1rem;">
+            <div class="card" style="margin: 0; padding: 1rem; border-left: 4px solid var(--primary); background: var(--surface-alt);">
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted);">
+                <span>प्रेषक: <strong>APMC-CASHIER</strong></span>
+                <span>१० मिनिटांपूर्वी</span>
+              </div>
+              <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--primary-dark); margin: 0.35rem 0;">थेट कॅश काऊंटर पेमेंट मंजुरी</h4>
+              <p style="font-size: 0.825rem; color: var(--slate-700);">
+                आपला शेतमाल खरेदी हिशोब मंजूर झाला असून Form-J पावतीनुसार रोख रक्कम बाजार समितीच्या मुख्य कॅश काऊंटरवर तयार आहे.
+              </p>
+            </div>
+
+            <div class="card" style="margin: 0; padding: 1rem; border-left: 4px solid #2563eb; background: var(--surface-alt);">
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted);">
+                <span>प्रेषक: <strong>APMC-WEIGHBRIDGE</strong></span>
+                <span>२ तासांपूर्वी</span>
+              </div>
+              <h4 style="font-size: 0.95rem; font-weight: 800; color: #1e3a8a; margin: 0.35rem 0;">इलेक्ट्रॉनिक काटा वजन प्रमाणित</h4>
+              <p style="font-size: 0.825rem; color: var(--slate-700);">
+                आपल्या वाहनाचे एकूण (Gross) व रिकामे (Tare) वजन इलेक्ट्रॉनिक वजनकाट्यावर यशस्वीरीत्या लॉक झाले असून अचूक नेट वजन प्रमाणित झाले आहे.
+              </p>
+            </div>
+
+            <div class="card" style="margin: 0; padding: 1rem; border-left: 4px solid #d97706; background: var(--surface-alt);">
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted);">
+                <span>प्रेषक: <strong>APMC-DAILY-RATES</strong></span>
+                <span>सकाळी ८:००</span>
+              </div>
+              <h4 style="font-size: 0.95rem; font-weight: 800; color: #b45309; margin: 0.35rem 0;">दैनिक बाजार भाव प्रसिद्धी</h4>
+              <p style="font-size: 0.825rem; color: var(--slate-700);">
+                आजचे अधिकृत बाजार भाव प्रसिद्ध झाले आहेत. अधिक माहितीसाठी दैनिक भाव टॅब पहा.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_FARMER', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'notifications', 'ROLE_FARMER');
+    });
+  </script>
+</body>
+</html>

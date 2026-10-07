@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>शेतकरी सेवा डॅशबोर्ड | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <!-- Sidebar -->
+      <aside id="sidebarContainer"></aside>
+
+      <!-- Main Content -->
+      <section>
+        <!-- Top Stats -->
+        <div class="grid-3" style="margin-bottom: 1.5rem;">
+          <div class="stat-box" style="border-left: 4px solid var(--primary);">
+            <div class="stat-label">माझे सक्रिय लॉट्स</div>
+            <div class="stat-value" id="farmerLotsCount">० लॉट्स</div>
+            <p style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.25rem;">शेतमाल आवक व ट्रॅकिंग</p>
+          </div>
+
+          <div class="stat-box" style="border-left: 4px solid #d97706;">
+            <div class="stat-label">स्वीकारलेली खरेदी रक्कम</div>
+            <div class="stat-value" id="farmerSettledAmt" style="color: #d97706;">₹०</div>
+            <p style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.25rem;">Form-J अधिकृत शासकीय पावती</p>
+          </div>
+
+          <div class="stat-box" style="border-left: 4px solid #059669;">
+            <div class="stat-label">दर प्रस्ताव (Offers)</div>
+            <div class="stat-value" id="farmerPendingOffers" style="color: #059669;">० प्रलंबित</div>
+            <p style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.25rem;">समितीने दिलेले चालू दर</p>
+          </div>
+        </div>
+
+        <!-- Quick Action Banner -->
+        <div class="card" style="background: var(--primary-subtle); border: 1px dashed var(--primary); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <h4 style="font-size: 1rem; font-weight: 800; color: var(--primary-dark);">नवीन शेतमाल विक्री मागणी नोंदवायची आहे का?</h4>
+            <p style="font-size: 0.75rem; color: var(--slate-700);">घरबसल्या कांदा, सोयाबीन, गहू, काजू, आंबा किंवा इतर शेतमाल विक्री नोंदवा व थेट ई-टोकन मिळवा.</p>
+          </div>
+          <a href="my-requests.html" class="btn btn-primary">नवीन विक्री मागणी नोंदवा →</a>
+        </div>
+
+        <!-- Lots Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📦 माझे शेतमाल लॉट्स व व्यवहार ट्रॅकर</h3>
+            <button class="btn btn-outline-dark btn-sm" onclick="window.Farmer.initDashboard()">🔄 रिफ्रेश करा</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>लॉट क्र. / टोकन</th>
+                  <th>शेतमाल / वाहन</th>
+                  <th>निव्वळ वजन</th>
+                  <th>गुणवत्ता प्रत (FAQ)</th>
+                  <th>मंजूर दर (Rate)</th>
+                  <th>एकूण रक्कम (₹)</th>
+                  <th>स्थिती व कार्यवाही</th>
+                </tr>
+              </thead>
+              <tbody id="farmerLotsTable">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+  <script src="../js/farmer.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_FARMER', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'dashboard', 'ROLE_FARMER');
+      window.Farmer.initDashboard();
+    });
+  </script>
+</body>
+</html>

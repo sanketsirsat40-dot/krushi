@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>रांगेचे ई-टोकन व लॉट्स | कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="container">
+    <div class="layout-with-sidebar">
+      <aside id="sidebarContainer"></aside>
+
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🎫 जारी केलेले गेट टोकन व रांग यादी</h3>
+            <a href="arrivals.html" class="btn btn-primary btn-sm">+ नवीन टोकन द्या</a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>टोकन क्र.</th>
+                  <th>लॉट क्र.</th>
+                  <th>शेतकऱ्याचे नाव</th>
+                  <th>मोबाईल</th>
+                  <th>शेतमाल</th>
+                  <th>वाहन क्र.</th>
+                  <th>कृती</th>
+                </tr>
+              </thead>
+              <tbody id="tokensTable">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;">लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../components/header.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../components/notification.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.Auth.requireRole(['ROLE_STAFF', 'ROLE_ADMIN'])) return;
+
+      window.renderHeader('headerContainer', { isSubDir: true });
+      window.renderSidebar('sidebarContainer', 'tokens', 'ROLE_STAFF');
+
+      var lots = window.KBS.getStorage('kbs_lots', []);
+      var tbody = document.getElementById('tokensTable');
+      if (tbody) {
+        tbody.innerHTML = lots.map(function (l) {
+          return '<tr>' +
+            '<td><span class="role-badge badge-staff">' + (l.tokenNumber || 'TK-01') + '</span></td>' +
+            '<td><strong>' + l.lotNumber + '</strong></td>' +
+            '<td>' + l.farmerName + '</td>' +
+            '<td>' + (l.farmerMobile || '-') + '</td>' +
+            '<td>' + (l.grainNameMr || l.grainName) + '</td>' +
+            '<td>' + (l.vehicleNumber || '-') + '</td>' +
+            '<td><a href="weighment.html" class="btn btn-outline-dark btn-sm">वजन करा ⚖️</a></td>' +
+          '</tr>';
+        }).join('');
+      }
+    });
+  </script>
+</body>
+</html>

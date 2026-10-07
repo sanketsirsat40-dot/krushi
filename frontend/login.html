@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>लॉगिन व नोंदणी | अखिल भारतीय कृषी उत्पन्न बाजार समिती</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-container {
+      max-width: 500px;
+      margin: 2.5rem auto;
+      padding: 0 1rem;
+    }
+    .auth-card {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .auth-header {
+      background: var(--primary-dark);
+      color: #ffffff;
+      padding: 1.5rem;
+      text-align: center;
+      border-bottom: 4px solid var(--gold-light);
+    }
+    .auth-body {
+      padding: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header id="headerContainer"></header>
+
+  <main class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div style="font-size: 0.75rem; color: var(--gold-light); font-weight: 700; text-transform: uppercase;">
+          शासकीय ई-बाजार समिती प्रवेशद्वार
+        </div>
+        <h2 style="font-size: 1.35rem; font-weight: 800; margin-top: 0.25rem;" id="loginMandiTitle">कृषी उत्पन्न बाजार समिती</h2>
+        <p style="font-size: 0.75rem; color: #cbd5e1; margin-top: 0.25rem;">
+          शेतकरी, लिपिक, पर्यवेक्षक व प्रशासक सुरक्षित लॉगिन
+        </p>
+      </div>
+
+      <div class="auth-body">
+        <!-- Sub-tabs -->
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">लॉगिन (Sign In)</button>
+          <button type="button" class="tab-btn" id="tabFarmerBtn" onclick="switchAuthTab('farmer')">शेतकरी नोंदणी</button>
+          <button type="button" class="tab-btn" id="tabAdminBtn" onclick="switchAuthTab('admin')">प्रशासक नोंदणी</button>
+        </div>
+
+        <!-- 1. LOGIN FORM -->
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">नोंदणी क्र. / मोबाईल / Username *</label>
+            <input type="text" id="loginId" class="form-control" placeholder="उदा. 9822101010 किंवा farmer_kbs" required>
+            <span style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.25rem; display: block;">
+              💡 शेतकरी, कर्मचारी किंवा प्रशासक युजरनेम अथवा मोबाईल क्रमांक टाका.
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">पासवर्ड (Password) *</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.65rem;">
+            पोर्टलमध्ये लॉगिन करा →
+          </button>
+
+          <!-- Pre-seeded hint accounts box -->
+          <div style="margin-top: 1.5rem; background: var(--surface-alt); padding: 0.75rem; border-radius: 8px; font-size: 0.75rem; border: 1px solid var(--border);">
+            <div style="font-weight: 800; color: var(--primary); margin-bottom: 0.35rem;">🔑 चाचणी खाती (Pre-seeded Accounts):</div>
+            <div>• शेतकरी: <code>9822101010</code> / <code>farmer123</code></div>
+            <div>• लिपिक/काटा: <code>clerk_kbs</code> / <code>clerk123</code></div>
+            <div>• पर्यवेक्षक: <code>supervisor_kbs</code> / <code>super123</code></div>
+            <div>• प्रशासक: <code>admin_kbs</code> / <code>admin123</code></div>
+          </div>
+        </form>
+
+        <!-- 2. FARMER REGISTRATION FORM -->
+        <form id="farmerRegForm" style="display: none;" onsubmit="handleFarmerRegister(event)">
+          <div class="form-group">
+            <label class="form-label">शेतकऱ्याचे पूर्ण नाव *</label>
+            <input type="text" id="regFarmerName" class="form-control" placeholder="उदा. तुकाराम किसन गावडे" required>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">मोबाईल क्रमांक (१० अंकी) *</label>
+              <input type="tel" id="regFarmerMobile" class="form-control" pattern="[0-9]{10}" placeholder="98XXXXXXXX" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Username निवडा *</label>
+              <input type="text" id="regFarmerUsername" class="form-control" placeholder="farmer_kbs" required>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">गाव (Village) *</label>
+              <input type="text" id="regFarmerVillage" class="form-control" placeholder="उदा. बारामती / कुंभारमाठ" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">तालुका / जिल्हा</label>
+              <input type="text" id="regFarmerTaluka" class="form-control" placeholder="उदा. हवेली / पुणे">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">पासवर्ड सेट करा *</label>
+            <input type="password" id="regFarmerPassword" class="form-control" placeholder="किमान ६ अक्षरे" required>
+          </div>
+
+          <button type="submit" class="btn btn-gold" style="width: 100%; justify-content: center; padding: 0.65rem;">
+            शेतकरी नोंदणी पूर्ण करा →
+          </button>
+        </form>
+
+        <!-- 3. ADMIN REGISTRATION FORM -->
+        <form id="adminRegForm" style="display: none;" onsubmit="handleAdminRegister(event)">
+          <div class="form-group">
+            <label class="form-label">प्रशासकीय सुरक्षा कोड (Security Key) *</label>
+            <input type="text" id="regAdminKey" class="form-control" placeholder="APMC@MALVAN किंवा ADMIN2026" required>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">प्रशासकाचे नाव *</label>
+              <input type="text" id="regAdminName" class="form-control" placeholder="उदा. रामेश्वर एस. कदम" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">मोबाईल क्रमांक *</label>
+              <input type="tel" id="regAdminMobile" class="form-control" pattern="[0-9]{10}" placeholder="98XXXXXXXX" required>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Admin Username *</label>
+              <input type="text" id="regAdminUsername" class="form-control" placeholder="admin_kbs" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">पासवर्ड *</label>
+              <input type="password" id="regAdminPassword" class="form-control" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.65rem; background: #7c3aed;">
+            प्रशासकीय खाते तयार करा →
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>अखिल भारतीय कृषी उत्पन्न बाजार समिती महा-पोर्टल</strong></p>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="components/header.js"></script>
+  <script src="components/modal.js"></script>
+  <script src="components/notification.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      window.renderHeader('headerContainer', { isSubDir: false });
+      var market = window.KBS.getSelectedMarket();
+      var titleEl = document.getElementById('loginMandiTitle');
+      if (titleEl) titleEl.innerText = market.marketNameMr || market.marketName;
+
+      // Handle query param tabs
+      var params = new URLSearchParams(window.location.search);
+      var tab = params.get('tab');
+      if (tab === 'farmer' || tab === 'admin') {
+        switchAuthTab(tab);
+      }
+    });
+
+    function switchAuthTab(tab) {
+      document.getElementById('tabLoginBtn').classList.toggle('active', tab === 'login');
+      document.getElementById('tabFarmerBtn').classList.toggle('active', tab === 'farmer');
+      document.getElementById('tabAdminBtn').classList.toggle('active', tab === 'admin');
+
+      document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('farmerRegForm').style.display = tab === 'farmer' ? 'block' : 'none';
+      document.getElementById('adminRegForm').style.display = tab === 'admin' ? 'block' : 'none';
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      var id = document.getElementById('loginId').value.trim();
+      var pass = document.getElementById('loginPassword').value;
+
+      try {
+        var user = await window.Api.login(id, pass);
+        window.Auth.setUser(user, 'TOKEN_' + user.userId);
+        window.showToast("लॉगिन यशस्वी! डॅशबोर्ड उघडत आहे...", "success");
+        setTimeout(function () {
+          window.Auth.redirectToDashboard(user.role);
+        }, 800);
+      } catch (err) {
+        window.showToast(err.error || "लॉगिन अयशस्वी. कृपया नोंदणी तपासा.", "error");
+      }
+    }
+
+    async function handleFarmerRegister(e) {
+      e.preventDefault();
+      var name = document.getElementById('regFarmerName').value.trim();
+      var mobile = document.getElementById('regFarmerMobile').value.trim();
+      var uname = document.getElementById('regFarmerUsername').value.trim();
+      var village = document.getElementById('regFarmerVillage').value.trim();
+      var taluka = document.getElementById('regFarmerTaluka').value.trim();
+      var pass = document.getElementById('regFarmerPassword').value;
+
+      try {
+        var user = await window.Api.registerFarmer({
+          fullName: name,
+          mobileNumber: mobile,
+          username: uname,
+          village: village,
+          taluka: taluka,
+          password: pass
+        });
+        window.Auth.setUser(user, 'TOKEN_' + user.userId);
+        window.showToast("शेतकरी नोंदणी यशस्वी! नोंदणी क्र: " + user.registrationNumber, "success");
+        setTimeout(function () {
+          window.location.href = "farmer/dashboard.html";
+        }, 1000);
+      } catch (err) {
+        window.showToast(err.error || "नोंदणी अयशस्वी.", "error");
+      }
+    }
+
+    async function handleAdminRegister(e) {
+      e.preventDefault();
+      var key = document.getElementById('regAdminKey').value.trim();
+      var name = document.getElementById('regAdminName').value.trim();
+      var mobile = document.getElementById('regAdminMobile').value.trim();
+      var uname = document.getElementById('regAdminUsername').value.trim();
+      var pass = document.getElementById('regAdminPassword').value;
+
+      if (key.toUpperCase() !== 'APMC@MALVAN' && key.toUpperCase() !== 'ADMIN2026') {
+        window.showToast("अमान्य सुरक्षा कोड! कृपया APMC@MALVAN किंवा ADMIN2026 वापरा.", "error");
+        return;
+      }
+
+      try {
+        var user = await window.Api.registerAdmin({
+          fullName: name,
+          mobileNumber: mobile,
+          username: uname,
+          password: pass,
+          securityKey: key
+        });
+        window.Auth.setUser(user, 'TOKEN_' + user.userId);
+        window.showToast("प्रशासकीय नोंदणी यशस्वी!", "success");
+        setTimeout(function () {
+          window.location.href = "admin/dashboard.html";
+        }, 1000);
+      } catch (err) {
+        window.showToast(err.error || "नोंदणी अयशस्वी.", "error");
+      }
+    }
+  </script>
+</body>
+</html>
